@@ -1,133 +1,34 @@
-# Google Ads Contact Form Conversion Setup
+# Google Ads conversion setup
 
-This site is ready to send a Google Ads conversion event whenever a visitor submits one of the website contact forms. The implementation uses Google's `gtag.js` Google tag and a manual Google Ads conversion event snippet.
+**Keep campaigns paused throughout verification and testing.** Check each campaign's own status before resolving any account hold and again afterward. Open the website directly for tests. Never click a live ad.
 
-## What the code already does
+## Match the website to the conversion actions
 
-- Loads the Google tag on every page when `PUBLIC_GOOGLE_ADS_CONVERSION_ID` is configured.
-- Marks every `ContactForm` instance as a Google Ads conversion source when both Google Ads environment variables are configured.
-- Waits briefly for the conversion event callback before allowing the form to continue to the configured form endpoint.
-- Falls back to a normal form submission if Google Ads is blocked, slow, or not configured.
+In **Goals → Conversions → Summary**, inspect existing website actions first. For missing actions, use [manual setup](https://support.google.com/google-ads/answer/12718882?hl=en) for `bearlakejason.com`. The site already sends events. Avoid extra page-view rules, submit-button triggers or duplicate imports for the same inquiry.
 
-## Before you begin
+| Website action | Production variable for the event label | Count | Campaign use |
+| --- | --- | --- | --- |
+| Accepted general inquiry or seller valuation | `PUBLIC_GOOGLE_ADS_CONTACT_CONVERSION_LABEL` | One | Primary after validation |
+| Agent call click | `PUBLIC_GOOGLE_ADS_PHONE_CLICK_CONVERSION_LABEL` | One | Secondary |
+| Agent text click | `PUBLIC_GOOGLE_ADS_SMS_CLICK_CONVERSION_LABEL` | One | Secondary |
+| Agent email click | `PUBLIC_GOOGLE_ADS_EMAIL_CLICK_CONVERSION_LABEL` | One | Secondary |
 
-You need access to:
+[One](https://support.google.com/google-ads/answer/3438531?hl=en) counts one conversion per ad click for each action. A person can still appear under multiple actions. Review the campaign's selected goals, including custom goals, which [can bid on Secondary actions](https://support.google.com/google-ads/answer/11461796?hl=en). Exclude click actions from custom goals. Keep any Google-hosted lead form outside bidding until its separate delivery and follow-up process is proven.
 
-1. The Google Ads account that will run campaigns for `bearlakejason.com`.
-2. The production hosting provider or deployment environment where site environment variables are configured.
-3. The form inbox/provider account for the configured `PUBLIC_FORM_ENDPOINT`.
+## Configure the production build
 
-## Step 1 — Create the Google Ads website conversion action
+1. In Cloudflare Pages, confirm the production branch is `main`. The build gate in [site.ts](src/data/site.ts) requires an Astro production build, `CF_PAGES=1` and `CF_PAGES_BRANCH=main`. Ordinary local and branch previews omit the Ads tag and disable form submission.
+2. In the production environment, set `PUBLIC_GOOGLE_ADS_CONVERSION_ID` to the part of the Google event snippet's `send_to` before the slash, including the `AW-` prefix. Use the part after the slash as the corresponding label above. Both forms share the same action. Each optional click action has its own label. A missing label skips that event.
+3. Verify the Formspree destination and notification recipient. Set `PUBLIC_FORM_ENDPOINT` explicitly. A blank production value uses the existing endpoint. Variables prefixed with `PUBLIC_` appear in the build, so keep secrets out of them.
+4. Rebuild after changes. Check the production HTML for the expected destination and a single Google tag. Confirm a branch preview has neither an active form nor the production tag.
 
-Google's current conversion setup flow changes over time, but the official Google Ads Help documentation says website conversions are created from the **Goals** area, and manual setup is appropriate when you need to measure button, link, or customized events instead of only a URL page load.
+## Verify acceptance and delivery separately
 
-1. Sign in to Google Ads.
-2. Open **Goals**.
-3. Open **Conversions** → **Summary**.
-4. Click **+ Create conversion action**.
-5. Choose **Website** / **Conversions on a website**.
-6. Enter the production domain:
+Run `npm test`, `npm run check` and `npm run build`. With Playwright Chromium installed, run `node tests/build.mjs --browser` for [isolated preview and production builds](tests/build.mjs) and [mobile form tests](tests/browser.mjs). These use dummy labels and intercepted requests. Never deploy the fixtures.
 
-   ```txt
-   bearlakejason.com
-   ```
+- The [form handler](src/scripts/contact.ts) locks each valid request while pending. It attempts one conversion only after a successful provider response with recognized JSON. Rejection, timeout or an unrecognized response must retain the entries and send no conversion. Check for receipt before manually retrying an uncertain result.
+- An available random `submission_id` also serves as the Ads `transaction_id` for [duplicate protection](https://support.google.com/google-ads/answer/6386790?hl=en). The same unchanged retry reuses the ID. A missing or failing tag must leave the accepted confirmation intact. Without JavaScript, enabled forms post directly without this conversion event.
+- With permission from the receiving team, coordinate **one clearly marked test per form** at [Contact](https://bearlakejason.com/contact/#inquiry) and [Seller valuation](https://bearlakejason.com/buying-and-selling/#valuation). Use agreed test data in a clean browser session. Verify one accepted request, the correct form type, attribution, inbox receipt and usable reply details for each.
+- With [Tag Assistant](https://tagassistant.google.com/), confirm one event with the intended label after each acceptance and no personal form data in its parameters. A direct test can pass without producing an ad-attributed conversion. Investigate stale diagnostics with these checks before drawing conclusions.
 
-7. Continue until Google asks how to set up the conversion action.
-8. Choose a manual/code-based setup option. Google Ads Help describes this as **Setup manually using code** for custom event tracking.
-9. Use settings similar to these:
-
-   | Setting | Recommended value |
-   | --- | --- |
-   | Goal/category | Submit lead form / Lead |
-   | Conversion name | Contact form submission |
-   | Value | Use the same value for each conversion, or do not use a value if you have not assigned a lead value yet |
-   | Count | One |
-   | Click-through conversion window | 30–90 days, depending on campaign preference |
-   | View-through conversion window | Google default unless you have a media plan reason to change it |
-   | Attribution | Data-driven if available |
-   | Optimization action | Primary, if this is the main lead goal for campaigns |
-
-## Step 2 — Copy the Conversion ID and Conversion Label
-
-After the conversion action is created, Google Ads provides a Google tag and an event snippet.
-
-1. In the Google Ads conversion setup instructions, find the `send_to` value in the event snippet. It usually looks like this:
-
-   ```js
-   'send_to': 'AW-123456789/AbCdEfGhIjKlMnOpQrSt'
-   ```
-
-2. Copy the part before the slash as the **Conversion ID**:
-
-   ```txt
-   AW-123456789
-   ```
-
-3. Copy the part after the slash as the **Conversion Label**:
-
-   ```txt
-   AbCdEfGhIjKlMnOpQrSt
-   ```
-
-Google's documentation for click/event conversions shows the same `TAG_ID/CONVERSION_LABEL` shape for the `send_to` parameter.
-
-## Step 3 — Add production environment variables
-
-In the production host, add these variables:
-
-```bash
-PUBLIC_GOOGLE_ADS_CONVERSION_ID=AW-123456789
-PUBLIC_GOOGLE_ADS_CONTACT_CONVERSION_LABEL=AbCdEfGhIjKlMnOpQrSt
-```
-
-Keep the existing form endpoint configured as well:
-
-```bash
-PUBLIC_FORM_ENDPOINT=https://formspree.io/f/xlgzojyv
-```
-
-For Cloudflare Pages, add these under:
-
-1. **Workers & Pages**.
-2. Select the site/project.
-3. **Settings**.
-4. **Environment variables**.
-5. Add the variables for the production environment.
-6. Redeploy the site so Astro can include the public variables in the static build.
-
-> Important: `PUBLIC_` variables are intentionally exposed to browser JavaScript. Do not put secrets, API keys, or private credentials in these variables.
-
-## Step 4 — Deploy and verify the tag
-
-1. Deploy the site.
-2. Open the production website in a browser.
-3. View page source or DevTools and confirm the page includes a request to:
-
-   ```txt
-   https://www.googletagmanager.com/gtag/js?id=AW-...
-   ```
-
-4. Submit a real test contact form using a clearly marked test name/message.
-5. In DevTools → Network, look for a Google conversion request after clicking submit. Ad blockers and privacy browsers may block this request, so test in a clean browser profile if needed.
-6. Confirm the form still reaches the form provider inbox.
-7. In Google Ads, open the conversion action and check the tag/conversion diagnostics. Google Ads can take several hours to update status after the first test event.
-
-## Step 5 — Recommended Google Ads campaign optimization settings
-
-Once conversions are verified:
-
-1. Use this conversion action as a **Primary** conversion if form submissions are the main campaign goal.
-2. Optimize campaigns toward **Conversions** or **Maximize conversions** only after there is enough conversion volume for stable learning.
-3. Keep lower-intent actions, such as phone, text, and email clicks, as **Secondary** conversions.
-4. Review search terms and lead quality regularly. A high conversion count is only useful if the form submissions are qualified Bear Lake real estate leads.
-
-## Secondary click conversions and optimization
-
-Phone, text, and email clicks are supported as secondary Google Ads conversions. See `GOOGLE_ADS_OPTIMIZATION.md` for setup details, limited-budget campaign structure, attribution-field notes, and compliance guardrails.
-
-## Official Google references
-
-- [Set up conversions manually — Google Ads Help](https://support.google.com/google-ads/answer/12718882?hl=en)
-- [Use the Google tag for Google Ads conversion tracking — Google Ads Help](https://support.google.com/google-ads/answer/7548399?hl=en)
-- [Track clicks on your website as conversions — Google Ads Help](https://support.google.com/google-ads/answer/6331304?hl=en)
-- [Set up your web conversions — Google Ads Help](https://support.google.com/google-ads/answer/12216424?hl=en)
+Leave campaigns paused. See [Search preflight](GOOGLE_ADS_OPTIMIZATION.md) for targeting and measurement checks.

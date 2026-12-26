@@ -8,7 +8,8 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 
 body {
@@ -20,38 +21,69 @@ body {
 }
 
 :focus-visible {
-  outline: none;
+  outline: 2px solid #2e8990;
+  outline-offset: 3px;
   box-shadow: var(--focus-ring);
 }
 
-.container-narrow {
-  @apply mx-auto max-w-5xl px-4 sm:px-6 lg:px-8;
+@layer components {
+  .container-narrow {
+    @apply mx-auto max-w-5xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .container-wide {
+    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .eyebrow {
+    @apply text-sm font-semibold uppercase tracking-[0.18em] text-lake-700;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-full bg-lake-800 px-6 py-3 text-sm font-bold text-white shadow-soft transition hover:bg-lake-900;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-full border border-lake-700/25 bg-white/85 px-6 py-3 text-sm font-bold text-lake-900 transition hover:border-lake-700 hover:bg-white;
+  }
+
+  .card {
+    @apply rounded-3xl border border-lake-900/10 bg-white p-6 shadow-sm;
+  }
+
+  .input {
+    @apply min-w-0 w-full rounded-2xl border border-lake-900/15 bg-white px-4 py-3 text-base text-lake-950 placeholder:text-lake-900/60 focus:border-lake-600;
+  }
+
+  .label {
+    @apply text-sm font-semibold text-lake-950;
+  }
 }
 
-.container-wide {
-  @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+h1, h2 {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
-.eyebrow {
-  @apply text-sm font-semibold uppercase tracking-[0.18em] text-lake-700;
+[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
 }
 
-.btn-primary {
-  @apply inline-flex items-center justify-center rounded-full bg-lake-800 px-6 py-3 text-sm font-bold text-white shadow-soft transition hover:bg-lake-900;
+@media (max-width: 639px) {
+  body {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  /* Keep the on-screen keyboard and the contact bar from competing for space. */
+  body:has(form :is(input, textarea, select):focus) [data-quick-contact] {
+    display: none;
+  }
+  .card {
+    padding: 1rem;
+    border-radius: 1.25rem;
+  }
 }
 
-.btn-secondary {
-  @apply inline-flex items-center justify-center rounded-full border border-lake-700/25 bg-white/85 px-6 py-3 text-sm font-bold text-lake-900 transition hover:border-lake-700 hover:bg-white;
-}
-
-.card {
-  @apply rounded-3xl border border-lake-900/10 bg-white p-6 shadow-sm;
-}
-
-.input {
-  @apply w-full rounded-2xl border border-lake-900/15 bg-white px-4 py-3 text-base text-lake-950 placeholder:text-lake-900/45 focus:border-lake-600;
-}
-
-.label {
-  @apply text-sm font-semibold text-lake-950;
+@media (min-width: 640px) {
+  html { scroll-padding-bottom: 1rem; }
 }

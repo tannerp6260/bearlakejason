@@ -1,152 +1,49 @@
-# Production Deployment Guide
+# Deploying BearLakeJason.com
 
-This project is a static Astro website. The simplest production-grade hosting path is **Cloudflare Pages** with a custom domain (`bearlakejason.com`). Cloudflare Pages is a good fit because it is inexpensive, fast, CDN-backed, supports automatic deploys from Git, and can later run small serverless Functions for contact-form email.
+Cloudflare Pages publishes the website at https://bearlakejason.com. Keep the repository root, production branch `main`, build command `npm run build` and output directory `dist`. Use Node 24 and install with `npm ci` for local checks. Leave the Cloudflare-provided build variables intact.
 
-## 1. Production architecture
+## Before merging
 
-Recommended production architecture:
+1. Run `npm run verify` to check types, run unit tests and build both a preview and a production simulation. These builds use dummy values and clean up their own output.
+2. Run `npx playwright install chromium` once, then `npm run test:browser`. An existing compatible Chromium executable can be supplied via `CHROMIUM_PATH`. The tests intercept all requests, including form posts and Google scripts.
+3. For visual review, run `npm run build` and `npm run preview`, or use the Cloudflare branch preview. Review the menu, the two homepage actions and the mobile contact bar. Do not enter real contact data. Links that open a dialer, messaging app or mail client remain real links.
+4. Confirm the production environment and the two custom domains below before merging. A merge to `main` can publish immediately.
 
-- **Repository:** GitHub repo connected to Cloudflare Pages.
-- **Host/CDN:** Cloudflare Pages.
-- **Domain/DNS:** Cloudflare DNS for `bearlakejason.com`.
-- **Build:** `npm ci` followed by `npm run build`.
-- **Output directory:** `dist`.
-- **Forms:** start with a third-party static-form endpoint, or add a Cloudflare Pages Function later.
+## Build behavior
 
-The site is now configured for the production custom domain in `astro.config.mjs`. It no longer uses the GitHub Pages `/bearlakejason` subpath.
+| Destination | Forms and measurement | Indexing |
+| --- | --- | --- |
+| Cloudflare Pages main build | Both forms enabled. Ads events require configured labels. | Five canonical pages plus a separate noindex 404 |
+| Local development, ordinary local builds and branch previews | Submission disabled, no Google Ads tag | noindex |
+| Legacy GitHub Pages | Redirect pages only | noindex |
 
-## 2. Local preflight
+The production gate checks Astro production mode, `CF_PAGES=1` and `CF_PAGES_BRANCH=main`. Do not set these manually on developer machines or previews. A deployment URL for a **main** build may serve production artifacts. Review changes on branch builds.
 
-Install dependencies and verify the static build:
+Use [the environment example](.env.example) and [the conversion setup guide](GOOGLE_ADS_CONVERSION_SETUP.md). Everything prefixed with `PUBLIC_` can be read by visitors. Keep private tokens and inbox credentials out of the repository and client variables.
 
-```bash
-npm install
-npm run check
-npm run build
-npm run preview
-```
+- On production, an unset or blank `PUBLIC_FORM_ENDPOINT` retains the existing Formspree destination in [site.ts](src/data/site.ts). Confirm the recipient in Formspree. Changing the displayed email address does not configure notifications.
+- Keep the existing Google Ads ID and form label in production. Phone, text and email each have an optional separate label. Redeploy after changing variables.
+- Review disclosures and consent for the provider, measurement and session storage with the site owner before running ads. Changing a website release does not change Google Ads campaign settings.
 
-Open the preview URL printed by Astro and click through every page before deploying.
+## Host routing
 
-## 3. Create a Cloudflare account and add the domain
+Keep both `bearlakejason.com` and `www.bearlakejason.com` attached to the same Cloudflare project. [Pages middleware](functions/_middleware.js) redirects document requests from www and the bare project hostname to the matching HTTPS path on the main site. It preserves the query string, including ad click IDs. Branch hosts pass through. [Routes](public/_routes.json) exclude images and bundled assets to limit Functions requests. Monitor usage in Cloudflare. Avoid reverse redirects in the dashboard.
 
-1. Create or sign in to a Cloudflare account.
-2. Add the domain `bearlakejason.com` to Cloudflare.
-3. Cloudflare will show two nameservers.
-4. At your domain registrar, replace the current nameservers with the Cloudflare nameservers.
-5. Wait for Cloudflare to mark the domain as active. DNS propagation can be quick, but plan for several hours.
+GitHub Pages serves only small static forwarding pages for the former project URLs. The redirect keeps the path, query and fragment with JavaScript and has a direct fallback for each known page. Cloudflare serves the full website.
 
-If you are not ready to move DNS, you can still create the Pages project first and test on the temporary `*.pages.dev` URL.
+## After release
 
-## 4. Create the Cloudflare Pages project
-
-1. In Cloudflare, go to **Workers & Pages**.
-2. Choose **Create application**.
-3. Choose **Pages** and connect your GitHub account.
-4. Select this repository.
-5. Use these build settings:
-   - **Framework preset:** Astro
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-   - **Root directory:** leave blank unless the repo is nested
-   - **Node.js version:** set to the current LTS, preferably Node 20 or newer
-6. Save and deploy.
-
-Cloudflare will build the site and publish a temporary Pages URL first.
-
-## 5. Configure the custom domain
-
-1. In the Cloudflare Pages project, open **Custom domains**.
-2. Add `bearlakejason.com`.
-3. Add `www.bearlakejason.com` as a second custom domain if you want `www` to work.
-4. Confirm Cloudflare creates the needed DNS records.
-5. Set one hostname as canonical. The code currently uses `https://bearlakejason.com` for canonical URLs, sitemap URLs, robots.txt, and structured data.
-
-Recommended redirect behavior:
-
-- `https://www.bearlakejason.com/*` redirects to `https://bearlakejason.com/:splat`.
-- HTTP redirects to HTTPS.
-
-Cloudflare normally handles HTTPS automatically once DNS is active.
-
-## 6. Environment variables
-
-The site works without secrets. The only current optional environment variable is:
+- Confirm all five pages load, the production forms have the expected action and the mobile links reach the focused form headings. Check the portrait and sunset sizes in mobile network tools.
+- Check the first response from each alias. Expect a 301 to the matching HTTPS URL, including the query. Missing documents and assets on the canonical domain should return 404. The following requests do not submit leads.
 
 ```bash
-PUBLIC_FORM_ENDPOINT=
+curl -sSI 'https://www.bearlakejason.com/contact/?utm_source=release&gclid=check%2B1'
+curl -sSI 'https://bearlakejason.pages.dev/buying-and-selling/?utm_medium=release'
+curl -sSI https://bearlakejason.com/release-check-missing/
+curl -sSI https://bearlakejason.com/images/release-check-missing.webp
 ```
 
-If this is blank, the contact sections show direct call/text/email buttons instead of a broken form. When you choose a form provider, set `PUBLIC_FORM_ENDPOINT` in Cloudflare Pages under **Settings → Environment variables**.
+- Check [robots.txt](https://bearlakejason.com/robots.txt), [the sitemap](https://bearlakejason.com/sitemap-index.xml) and the five canonical URLs in the verified Search Console property. Submit the sitemap and compare nonbrand impressions and clicks by page and query over consecutive 28-day periods. Inspect mobile performance after real traffic returns.
+- Arrange a clearly marked delivery test for each form with the recipient. Follow [the inbox and tag checks](GOOGLE_ADS_CONVERSION_SETUP.md) and [campaign preflight](GOOGLE_ADS_OPTIMIZATION.md) before any spend.
 
-Important: variables prefixed with `PUBLIC_` are included in the browser bundle. Never put API keys or private tokens in a `PUBLIC_` variable.
-
-## 7. Contact form options
-
-### Fastest production option: static form provider
-
-Use a service such as Formspree, Basin, Getform, or a similar static-form endpoint.
-
-General setup:
-
-1. Create the form in the provider dashboard.
-2. Set the delivery email to `huntapplication@gmail.com`.
-3. Copy the provider endpoint URL.
-4. In Cloudflare Pages, set `PUBLIC_FORM_ENDPOINT` to that endpoint.
-5. Redeploy the site.
-6. Submit a test inquiry from the deployed website.
-7. Confirm the email arrives, spam filtering is acceptable, and the provider's success/error behavior is acceptable.
-
-### More custom option: Cloudflare Pages Function
-
-Use this when you want the form endpoint to be `/api/contact` and to send email through a transactional provider such as Resend, Postmark, SendGrid, or Mailgun.
-
-High-level steps:
-
-1. Add a `functions/api/contact.ts` endpoint.
-2. Read form data from the POST request.
-3. Validate required fields server-side.
-4. Use provider API credentials stored as Cloudflare environment variables, not committed to Git.
-5. Send the email to `huntapplication@gmail.com`.
-6. Return a redirect or simple success page.
-7. Set `PUBLIC_FORM_ENDPOINT=/api/contact`.
-
-This repo does not include that Function yet because it requires you to choose an email provider and create secret API credentials.
-
-## 8. DNS and launch checklist
-
-Before announcing the site:
-
-- Confirm `https://bearlakejason.com` loads.
-- Confirm `https://www.bearlakejason.com` redirects or loads correctly.
-- Confirm the SSL certificate is active.
-- Confirm every nav link works.
-- Confirm phone links work on mobile.
-- Confirm email links open the expected email address.
-- If forms are enabled, submit both the general inquiry and seller valuation forms.
-- Confirm `https://bearlakejason.com/robots.txt` loads.
-- Confirm `https://bearlakejason.com/sitemap-index.xml` loads after deployment.
-- Run Lighthouse/PageSpeed and check for major accessibility or SEO issues.
-
-## 9. Ongoing deployment workflow
-
-After Cloudflare Pages is connected to GitHub:
-
-1. Make code or content changes locally.
-2. Run `npm run check` and `npm run build`.
-3. Commit and push to the production branch.
-4. Cloudflare builds automatically.
-5. Review the deployed URL.
-
-Cloudflare also provides preview deployments for pull requests/branches, which is useful for reviewing copy and image changes before production.
-
-## 10. Rollback plan
-
-Cloudflare Pages keeps previous deployments. If a bad deploy goes live:
-
-1. Open the Pages project.
-2. Go to **Deployments**.
-3. Find the last known-good deployment.
-4. Choose **Rollback to this deployment**.
-
-Also keep the Git history clean so you can revert a bad commit if needed.
+If the release breaks a contact path or routing, roll Cloudflare Pages back to the last known good production deployment, then revert or correct the change in Git. Recheck the production variables and affected links. The legacy Pages deployment is separate.

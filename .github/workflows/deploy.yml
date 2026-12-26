@@ -1,37 +1,48 @@
-name: Deploy to GitHub Pages
+name: Check site and forward legacy GitHub Pages links
 
 on:
+  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Install, build, and upload site
-        uses: withastro/action@v6
+      - uses: actions/checkout@v6
         with:
-          package-manager: npm
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - name: Prepare redirects for the old project URL
+        if: github.ref == 'refs/heads/main'
+        run: npm run build:legacy
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: legacy-pages
 
   deploy:
-    needs: build
+    if: github.ref == 'refs/heads/main'
+    needs: check
     runs-on: ubuntu-latest
-
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Publish redirects only
         id: deployment
         uses: actions/deploy-pages@v5

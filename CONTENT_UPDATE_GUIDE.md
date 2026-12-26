@@ -28,24 +28,15 @@ Keep `phoneHref`, `smsHref`, and `brokeragePhoneHref` in `tel:+1...` / `sms:+1..
 
 The contact form component is `src/components/forms/ContactForm.astro`.
 
-Current behavior:
+The two forms share a Formspree destination. Cloudflare Pages production uses `PUBLIC_FORM_ENDPOINT` or the original endpoint if blank. Local and branch previews disable submission and omit the Ads tag.
 
-- If `PUBLIC_FORM_ENDPOINT` is blank, the site shows direct call/text/email CTAs.
-- If `PUBLIC_FORM_ENDPOINT` is set, the site renders real POST forms.
-
-To enable forms:
-
-1. Choose a static-form provider or build a Cloudflare Pages Function.
-2. Configure submissions to go to `huntapplication@gmail.com` or the final preferred inbox.
-3. Set `PUBLIC_FORM_ENDPOINT` in Cloudflare Pages.
-4. Redeploy.
-5. Test both the general inquiry form and seller valuation form.
-
-Do not commit form-provider API secrets to the repo.
+1. Confirm the recipient in Formspree. The displayed email and form fields do not set the notification destination.
+2. If the endpoint changes, update the production environment, redeploy and verify both forms with the recipient. See [deployment](DEPLOYMENT.md) and [measurement checks](GOOGLE_ADS_CONVERSION_SETUP.md).
+3. Keep provider credentials private. Never commit secrets or place them in public variables.
 
 ## 3. Maintain local imagery
 
-Local image files are in `public/images/`.
+Local image files are in `public/images/`. The dev server and build generate WebP sizes with [the photo script](scripts/photos.mjs). Replace originals and restart the server to regenerate them.
 
 Current assets:
 
@@ -145,7 +136,7 @@ For each page, review:
 - Canonical URL.
 - Social image.
 
-The current social image is the temporary hero artwork. Replace it with a real, polished image before actively sharing the site.
+The social image uses the existing sunset photograph. Check the social image path and its description when changing that photograph.
 
 ## 11. Future content expansion ideas
 

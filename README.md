@@ -2,68 +2,30 @@
 
 A fast, static, mobile-first Astro website for Jason Petersen, REALTOR® / Associate Broker with Bear Lake View Realty. The site is designed for Bear Lake real estate lead generation and long-term organic SEO.
 
-## Tech stack
+## Work locally
 
-- Astro
-- TypeScript
-- Tailwind CSS
-- Static site architecture
-- Cloudflare Pages-compatible output
-- Astro sitemap generation
-
-## Setup
+Use Node 24. The site uses Astro, TypeScript and Tailwind CSS.
 
 ```bash
-npm install
-```
-
-Optional local environment file:
-
-```bash
-cp .env.example .env
-```
-
-## Local development
-
-```bash
+npm ci
 npm run dev
 ```
 
-## Production build
+Local and branch previews disable form submission and Google Ads. A normal `npm run build` creates a local preview in `dist`. Run `npm run preview` to view that build.
+
+## Check changes
 
 ```bash
-npm run check
-npm run build
+npm run verify
+npx playwright install chromium
+npm run test:browser
 ```
 
-Preview the built site locally:
+The first command checks types, unit tests, links, metadata, images, the sitemap, the 404 and production versus preview behavior. The mobile browser tests simulate accepted and rejected inquiries and intercept all network requests. See [deployment and rollback](DEPLOYMENT.md) for release checks.
 
-```bash
-npm run preview
-```
+## Publishing
 
-## Production deployment
-
-The site is configured for the production custom domain:
-
-```txt
-https://bearlakejason.com
-```
-
-Recommended hosting is Cloudflare Pages:
-
-- **Framework preset:** Astro
-- **Build command:** `npm run build`
-- **Output directory:** `dist`
-- **Node version:** current LTS, preferably Node 20+
-
-See `DEPLOYMENT.md` for the exhaustive production hosting guide.
-
-## Forms
-
-Forms are static-host friendly and currently post to the configured static form endpoint in `src/data/site.ts`. Confirm the endpoint and notification inbox before launch.
-
-See `CONTENT_UPDATE_GUIDE.md` for the form-integration checklist.
+Cloudflare Pages builds `main` at [BearLakeJason.com](https://bearlakejason.com). The legacy GitHub Pages project forwards its old URLs. Production uses the original Formspree endpoint unless overridden. Review [conversion setup](GOOGLE_ADS_CONVERSION_SETUP.md) and [Search campaign checks](GOOGLE_ADS_OPTIMIZATION.md) before advertising.
 
 ## Replacing photos, logo, and headshot
 
@@ -75,7 +37,7 @@ Local assets are stored in `public/images/` so the site does not rely on remote 
 - `public/images/logo/bearlakeviewrealty_logo.png` — Bear Lake View Realty brokerage logo.
 - `public/images/logo/bear-lake-jason-mark.svg` — approved site mark if desired.
 
-Keep the same filenames to avoid code changes, or update the relevant image paths and alt text in the Astro pages. See `public/images/README.md` and `CONTENT_UPDATE_GUIDE.md` for the image checklist.
+The dev server and build generate WebP sizes under `public/images/responsive/`. Keep the original filenames, or update the relevant image paths and alt text in the Astro pages. See `public/images/README.md` and `CONTENT_UPDATE_GUIDE.md` for the image checklist.
 
 ## Content updates
 

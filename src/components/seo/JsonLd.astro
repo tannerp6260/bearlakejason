@@ -1,13 +1,19 @@
 ---
 import { site } from '@/data/site';
+import { withBasePath } from '@/utils/paths';
+
 const schema = {
   '@context': 'https://schema.org',
-  '@type': 'RealEstateAgent',
+  '@type': 'Person',
+  '@id': `${site.domain}/#jason-petersen`,
   name: site.name,
   jobTitle: site.title,
+  image: new URL(withBasePath('/images/headshots/jp_headshot.png'), site.domain).href,
   worksFor: {
     '@type': 'RealEstateAgent',
+    '@id': `${site.domain}/#bear-lake-view-realty`,
     name: site.brokerage,
+    logo: new URL(withBasePath(site.brokerageLogo), site.domain).href,
     address: {
       '@type': 'PostalAddress',
       streetAddress: '65 West Logan Road #9B',
@@ -17,10 +23,10 @@ const schema = {
       addressCountry: 'US',
     },
     telephone: site.brokeragePhone,
+    areaServed: ['Bear Lake', 'Rich County UT', 'Bear Lake County ID', 'Garden City UT', 'Fish Haven ID', 'Laketown UT', 'St. Charles ID'],
   },
   telephone: site.phone,
   url: site.domain,
-  areaServed: ['Bear Lake', 'Rich County UT', 'Bear Lake County ID', 'Garden City UT', 'Fish Haven ID', 'Laketown UT', 'St. Charles ID'],
   knowsAbout: [
     'Bear Lake real estate',
     'Bear Lake cabins',
@@ -31,4 +37,4 @@ const schema = {
   ],
 };
 ---
-<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />

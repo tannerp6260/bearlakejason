@@ -6,3 +6,7 @@ dist/
 *.log
 *.swp
 .DS_Store
+
+# Build-time derivatives of the original photos
+public/images/responsive/
+legacy-pages/
