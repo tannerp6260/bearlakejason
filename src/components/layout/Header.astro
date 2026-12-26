@@ -6,15 +6,16 @@ const links = navigation.map(item => ({ ...item, href: withBasePath(item.href) }
 ---
 <header class="sticky top-0 z-50 border-b border-lake-900/10 bg-timber-50">
   <nav class="container-wide flex min-h-[4.5rem] items-center justify-between gap-2 lg:min-h-20" aria-label="Primary navigation">
-    <a href={withBasePath('/')} class="flex items-center gap-2 sm:gap-3" aria-label="Jason Petersen home">
+    <a href={withBasePath('/')} class="flex items-center gap-2 sm:gap-3">
       <img class="h-12 w-12 rounded-full object-cover shadow-sm"
         src="/images/responsive/jason-48.webp"
         srcset="/images/responsive/jason-48.webp 1x, /images/responsive/jason-96.webp 2x, /images/responsive/jason-144.webp 3x"
-        width="48" height="48" alt="Jason Petersen headshot" />
+        width="48" height="48" alt="" />
       <span class="leading-tight">
         <span class="block font-serif text-lg font-semibold text-lake-950">{site.name}</span>
         <span class="block text-[0.65rem] font-bold uppercase tracking-wide text-lake-800 sm:text-xs">{site.brokerage}</span>
         <span class="block text-[0.625rem] font-semibold uppercase tracking-wider text-lake-700">Utah &amp; Idaho</span>
+        <span class="sr-only">Home</span>
       </span>
     </a>
     <div class="hidden items-center gap-5 lg:flex xl:gap-7">
