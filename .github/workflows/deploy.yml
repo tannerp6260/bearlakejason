@@ -11,7 +11,8 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # Use a runner with a Chromium build supported by the pinned Playwright version.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
         with:
@@ -21,9 +22,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run verify
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run verify -- --browser
       - name: Prepare redirects for the old project URL
         if: github.ref == 'refs/heads/main'
         run: npm run build:legacy
