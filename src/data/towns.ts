@@ -1,26 +1,22 @@
 export const towns = [
   {
     name: 'Garden City',
-    term: 'Garden City real estate',
     description:
-      'A popular Utah hub for Bear Lake second homes, cabins, short-term-rental-aware buyers, restaurants, marinas, and year-round recreation access.',
+      'Garden City has cabins, second homes, restaurants, and marinas on the Utah side of Bear Lake.',
   },
   {
     name: 'Fish Haven',
-    term: 'Fish Haven real estate',
     description:
-      'An Idaho Bear Lake community with lake views, cabin neighborhoods, building lots, and a quieter feel north of the Utah border.',
+      'Lake views, cabins, and building lots just north of the Utah border in Idaho.',
   },
   {
     name: 'Laketown',
-    term: 'Laketown real estate',
     description:
-      'A south-end Bear Lake area where acreage, lots, lake access, and a rural pace can matter as much as bedroom count or square footage.',
+      'Acreage and building lots at the south end of Bear Lake.',
   },
   {
     name: 'St. Charles',
-    term: 'St. Charles real estate',
     description:
-      'An Idaho option for buyers comparing value, setting, access, local rules, and proximity to Bear Lake recreation.',
+      'Compare prices and lake access in this Idaho community.',
   },
 ];

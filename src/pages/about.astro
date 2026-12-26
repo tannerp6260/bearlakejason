@@ -1,15 +1,16 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import CTASection from '@/components/sections/CTASection.astro';
-import { withBasePath } from '@/utils/paths';
 ---
-<BaseLayout title="About Jason Petersen" description="Meet Jason Petersen, REALTOR® / Associate Broker with Bear Lake View Realty and a local Bear Lake-area guide for Utah and Idaho real estate.">
-  <section class="py-16 sm:py-24">
+<BaseLayout title="Jason Petersen | Bear Lake View Realty" description="Meet Jason Petersen, REALTOR® / Associate Broker with Bear Lake View Realty and a local Bear Lake-area guide for Utah and Idaho real estate.">
+  <section class="py-10 sm:py-16">
     <div class="container-wide grid gap-10 lg:grid-cols-[0.95fr_1.05fr]">
       <div class="flex flex-col items-center justify-center">
         <img
-          class="mx-auto w-full max-w-md rounded-[2rem] border border-white shadow-soft"
-          src={withBasePath('/images/headshots/jp_headshot.png')}
+          class="mx-auto w-full max-w-[15rem] sm:max-w-md rounded-[2rem] border border-white shadow-soft"
+          src="/images/responsive/jason-448.webp"
+          srcset="/images/responsive/jason-448.webp 448w, /images/responsive/jason-896.webp 896w"
+          sizes="(max-width: 639px) 240px, 448px" width="448" height="448"
           alt="Jason Petersen, REALTOR® / Associate Broker with Bear Lake View Realty"
         />
         <div class="mt-4 text-center leading-tight">
@@ -18,21 +19,17 @@ import { withBasePath } from '@/utils/paths';
         </div>
       </div>
       <div>
-        <p class="eyebrow">About Jason</p>
-        <h1 class="mt-4 font-serif text-5xl font-semibold tracking-tight">Local Bear Lake Guidance from Your Resident Expert</h1>
-        <p class="mt-6 text-lg leading-8 text-lake-900/75">Jason Petersen is a Utah and Idaho licensed REALTOR® / Associate Broker with Bear Lake View Realty. He has lived in Rich County for about 25 years, raised his family in the Bear Lake area, and has first-hand knowledge of communities throughout the region, including Garden City, Woodruff, Rich County, Bear Lake County, and Utah and Idaho Bear Lake communities.</p>
-        <div class="mt-8 grid gap-4 sm:grid-cols-2">
-          {['25+ Years in the Area', 'Fast Communication and Follow-Through', 'Utah and Idaho Market Insight', 'Builder and Local Referral Network'].map((item) => <div class="card"><h2 class="font-serif text-xl font-semibold">{item}</h2></div>)}
-        </div>
+        <h1 class="mt-4 font-serif text-4xl sm:text-5xl font-semibold tracking-tight">About Jason Petersen</h1>
+        <p class="mt-6 text-lg leading-8 text-lake-900/75">Jason has lived in Rich County for about 25 years and raised his family in the Bear Lake area. He is a REALTOR® / Associate Broker with Bear Lake View Realty, licensed in Utah and Idaho.</p>
+        <p class="mt-5 text-lg leading-8 text-lake-900/75">His background includes teaching, technical work, and business operations.</p>
       </div>
     </div>
   </section>
   <section class="bg-white py-16">
     <div class="container-narrow">
-      <h2 class="font-serif text-3xl font-semibold">A Practical Local Guide — Not Just Another Search Result</h2>
-      <p class="mt-5 leading-8 text-lake-900/75">Bear Lake real estate can involve second-home timing, cabin maintenance, winter access, local rental rules, building constraints, HOA expectations, lake access, and community differences between Garden City, Fish Haven, Laketown, St. Charles, and nearby areas. Jason’s role is to help you ask better questions before you make a decision.</p>
-      <p class="mt-5 leading-8 text-lake-900/75">Jason’s style is practical and conversational. He helps buyers and sellers think through local details, timing, property condition, neighborhood differences, and next steps without pressure. For lot buyers, he can also help connect you with builders and local resources as you evaluate whether building makes sense.</p>
-      <div class="mt-8 rounded-3xl border border-lake-900/10 bg-lake-50 p-6"><h3 class="font-serif text-2xl font-semibold">Local, Practical, and Easy to Reach</h3><p class="mt-3 leading-7 text-lake-900/70">Jason helps buyers and sellers with homes, second homes, nightly rental properties, condos, townhomes, lots, land, and investment-minded Bear Lake properties. His approach is practical, honest, local, and no-pressure. With a background in teaching, technical work, and business operations, Jason brings a detail-oriented approach to helping clients make informed real estate decisions.</p></div>
+      <h2 class="font-serif text-3xl font-semibold">Buying a Home or Lot at Bear Lake</h2>
+      <p class="mt-5 leading-8 text-lake-900/75">Jason helps buyers compare winter access, cabin maintenance, HOA rules, and lake access in Garden City, Fish Haven, Laketown, St. Charles, and nearby communities.</p>
+      <p class="mt-5 leading-8 text-lake-900/75">If you’re looking at a building lot, Jason can help you check building restrictions and put you in touch with local builders.</p>
     </div>
   </section>
   <CTASection />

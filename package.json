@@ -7,15 +7,22 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:browser": "node tests/build.mjs --browser",
+    "verify": "npm run check && npm test && node tests/build.mjs",
+    "build:legacy": "node --experimental-strip-types scripts/build-legacy.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",
     "@astrojs/sitemap": "^3.2.1",
     "@astrojs/tailwind": "^6.0.2",
     "astro": "^5.0.0",
+    "sharp": "0.34.5",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.3"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "playwright": "1.56.1"
+  }
 }

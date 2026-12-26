@@ -1,83 +1,31 @@
----
----
 <script>
-  const attributionKeys = [
-    'gclid',
-    'gbraid',
-    'wbraid',
-    'utm_source',
-    'utm_medium',
-    'utm_campaign',
-    'utm_term',
-    'utm_content',
-  ];
-  const contextKeys = ['landing_page', 'referrer'];
-  const storagePrefix = 'bearlakejason_attribution_';
-  const memoryAttribution = new Map();
-  const storage = (() => {
-    try {
-      const testKey = `${storagePrefix}test`;
-      window.sessionStorage.setItem(testKey, '1');
-      window.sessionStorage.removeItem(testKey);
-      return window.sessionStorage;
-    } catch {
-      return null;
-    }
-  })();
+  import { attributionFields } from '@/scripts/attribution';
 
-  const setStoredValue = (key: string, value: string) => {
-    if (!value) return;
-    memoryAttribution.set(key, value);
-    storage?.setItem(`${storagePrefix}${key}`, value);
-  };
+  const page = new URL(window.location.href);
+  let fields = attributionFields(page, document.referrer, window);
 
-  const getStoredValue = (key: string) => {
-    const storedValue = storage?.getItem(`${storagePrefix}${key}`) || '';
-    return storedValue || memoryAttribution.get(key) || '';
-  };
-
-  const params = new URLSearchParams(window.location.search);
-
-  attributionKeys.forEach((key) => {
-    const value = params.get(key);
-    if (value) setStoredValue(key, value);
+  // A restored form can predate a later campaign in the same tab.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) fields = attributionFields(page, document.referrer, window, true);
   });
 
-  if (!getStoredValue('landing_page')) {
-    setStoredValue('landing_page', window.location.href);
-  }
-
-  if (!getStoredValue('referrer') && document.referrer) {
-    setStoredValue('referrer', document.referrer);
-  }
-
-  const fillAttributionFields = (form: EventTarget | Element | null) => {
-    if (!(form instanceof HTMLFormElement) || form.dataset.leadAttributionForm !== 'true') return;
-
-    [...attributionKeys, ...contextKeys].forEach((key) => {
-      const input = form.querySelector(`input[type="hidden"][name="${key}"]`);
-      if (input instanceof HTMLInputElement) {
-        input.value = getStoredValue(key);
+  function fillForm(form: HTMLFormElement) {
+    for (const [name, value] of Object.entries(fields)) {
+      let input = form.querySelector<HTMLInputElement>(`input[type="hidden"][name="${name}"]`);
+      if (!input) {
+        if (!value) continue;
+        input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        form.append(input);
       }
-    });
-
-    const pagePathInput = form.querySelector('input[type="hidden"][name="page_path"]');
-    if (pagePathInput instanceof HTMLInputElement) {
-      pagePathInput.value = window.location.pathname;
+      input.value = value;
     }
-  };
-
-  const fillAllAttributionForms = () => {
-    document.querySelectorAll('form[data-lead-attribution-form="true"]').forEach(fillAttributionFields);
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', fillAllAttributionForms, { once: true });
-  } else {
-    fillAllAttributionForms();
   }
 
-  document.addEventListener('submit', (event) => {
-    fillAttributionFields(event.target);
+  // Astro emits a deferred module. Refresh on capture before the form builds FormData.
+  document.querySelectorAll<HTMLFormElement>('form[data-lead-attribution-form="true"]').forEach(fillForm);
+  document.addEventListener('submit', ({ target }) => {
+    if (target instanceof HTMLFormElement && target.dataset.leadAttributionForm === 'true') fillForm(target);
   }, true);
 </script>

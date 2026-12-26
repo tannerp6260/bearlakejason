@@ -2,64 +2,37 @@
 import { site } from '@/data/site';
 
 const googleAdsConversionId = site.googleAdsConversionId;
-const phoneClickConversionLabel = site.googleAdsPhoneClickConversionLabel;
-const smsClickConversionLabel = site.googleAdsSmsClickConversionLabel;
-const emailClickConversionLabel = site.googleAdsEmailClickConversionLabel;
+const contacts = {
+  call: { href: site.phoneHref, label: site.googleAdsPhoneClickConversionLabel },
+  sms: { href: site.smsHref, label: site.googleAdsSmsClickConversionLabel },
+  email: { href: site.emailHref, label: site.googleAdsEmailClickConversionLabel },
+};
 ---
 {googleAdsConversionId ? (
   <>
     <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${googleAdsConversionId}`}></script>
-    <script is:inline define:vars={{ googleAdsConversionId }}>
+    <script is:inline define:vars={{ googleAdsConversionId, contacts }}>
       window.dataLayer = window.dataLayer || [];
-      function gtag() {
+      window.gtag = window.gtag || function () {
         window.dataLayer.push(arguments);
-      }
-      window.gtag = window.gtag || gtag;
+      };
       window.gtag('js', new Date());
       window.gtag('config', googleAdsConversionId);
+
+      // Observe explicit Jason links only. Native navigation never waits for the tag.
+      document.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target instanceof Element ? event.target.closest('a[data-contact][href]') : null;
+        if (!link) return;
+        const action = contacts[link.dataset.contact];
+        if (!action?.label || link.getAttribute('href').split('?')[0] !== action.href) return;
+        if (typeof window.gtag !== 'function') return;
+        try {
+          window.gtag('event', 'conversion', { send_to: `${googleAdsConversionId}/${action.label}` });
+        } catch {
+          // A tag failure must never prevent a call, text or email.
+        }
+      }, { passive: true });
     </script>
   </>
 ) : null}
-
-<script is:inline define:vars={{ googleAdsConversionId, phoneClickConversionLabel, smsClickConversionLabel, emailClickConversionLabel }}>
-  const secondaryClickConversionLabels = {
-    tel: phoneClickConversionLabel,
-    sms: smsClickConversionLabel,
-    mailto: emailClickConversionLabel,
-  };
-
-  document.addEventListener('click', (event) => {
-    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-    if (!(link instanceof HTMLAnchorElement)) return;
-
-    const href = link.getAttribute('href') || '';
-    const scheme = href.split(':', 1)[0];
-    const conversionLabel = secondaryClickConversionLabels[scheme];
-    const gtag = window.gtag;
-
-    if (!googleAdsConversionId || !conversionLabel || typeof gtag !== 'function') return;
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (link.dataset.googleAdsClickConversionPending === 'true') return;
-
-    event.preventDefault();
-    link.dataset.googleAdsClickConversionPending = 'true';
-
-    let navigated = false;
-    const continueNavigation = () => {
-      if (navigated) return;
-      navigated = true;
-      window.location.href = href;
-      window.setTimeout(() => {
-        delete link.dataset.googleAdsClickConversionPending;
-      }, 1000);
-    };
-
-    gtag('event', 'conversion', {
-      send_to: `${googleAdsConversionId}/${conversionLabel}`,
-      event_callback: continueNavigation,
-      event_timeout: 500,
-    });
-
-    window.setTimeout(continueNavigation, 650);
-  }, true);
-</script>

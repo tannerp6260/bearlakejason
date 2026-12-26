@@ -1,85 +1,100 @@
 ---
 import { site } from '@/data/site';
+
 const { type = 'general' } = Astro.props;
 const isSeller = type === 'seller';
-const hasGoogleAdsConversion = Boolean(site.googleAdsConversionId && site.googleAdsContactConversionLabel);
+const enabled = Boolean(site.formEndpoint);
+const Wrapper = enabled ? 'form' : 'div';
+const hasGoogleAdsConversion = Boolean(enabled && site.googleAdsConversionId && site.googleAdsContactConversionLabel);
 ---
-<form
-  class="card grid gap-4"
-  method="POST"
-  action={site.formEndpoint}
+<Wrapper
+  class="card min-w-0"
+  method={enabled ? 'POST' : undefined}
+  action={site.formEndpoint || undefined}
   data-google-ads-conversion-form={hasGoogleAdsConversion ? 'true' : undefined}
   data-google-ads-conversion-id={hasGoogleAdsConversion ? site.googleAdsConversionId : undefined}
   data-google-ads-conversion-label={hasGoogleAdsConversion ? site.googleAdsContactConversionLabel : undefined}
   data-lead-attribution-form="true"
 >
-  <input type="hidden" name="form_type" value={isSeller ? 'Seller valuation request' : 'General Bear Lake inquiry'} />
-  <input type="hidden" name="send_to" value={site.emailTarget} />
-  <input type="hidden" name="gclid" value="" />
-  <input type="hidden" name="gbraid" value="" />
-  <input type="hidden" name="wbraid" value="" />
-  <input type="hidden" name="utm_source" value="" />
-  <input type="hidden" name="utm_medium" value="" />
-  <input type="hidden" name="utm_campaign" value="" />
-  <input type="hidden" name="utm_term" value="" />
-  <input type="hidden" name="utm_content" value="" />
-  <input type="hidden" name="landing_page" value="" />
-  <input type="hidden" name="referrer" value="" />
-  <input type="hidden" name="page_path" value="" />
-  <div class="grid gap-4 sm:grid-cols-2">
-    <label class="grid gap-2"><span class="label">Name</span><input class="input" name="name" autocomplete="name" required /></label>
-    <label class="grid gap-2"><span class="label">Phone</span><input class="input" name="phone" autocomplete="tel" required /></label>
-  </div>
-  {isSeller ? (
-    <label class="grid gap-2"><span class="label">Property address</span><input class="input" name="property_address" autocomplete="street-address" required /></label>
-  ) : (
-    <>
-      <label class="grid gap-2"><span class="label">Email</span><input class="input" type="email" name="email" autocomplete="email" /></label>
-      <label class="grid gap-2"><span class="label">What are you looking for?</span><select class="input" name="interest"><option>Buying a Bear Lake home or cabin</option><option>Selling a Bear Lake property</option><option>Buying a building lot</option><option>Vacation-rental-aware property guidance</option><option>General Bear Lake real estate question</option></select></label>
-    </>
-  )}
-  <label class="grid gap-2"><span class="label">{isSeller ? 'Notes' : 'Message'}</span><textarea class="input min-h-32" name="message" required placeholder={isSeller ? 'Tell Jason anything helpful about the property, timing, or questions.' : 'Share your timeline, preferred area, budget range, or questions.'}></textarea></label>
-  <p class="text-sm leading-6 text-lake-900/65" id={`${type}-form-help`}>By submitting this form, you agree that Jason Petersen or Bear Lake View Realty may contact you about your inquiry by phone, text, or email.</p>
-  <button class="btn-primary w-full sm:w-auto" type="submit" aria-describedby={`${type}-form-help`}>{isSeller ? 'Request a seller valuation' : 'Send message to Jason'}</button>
-</form>
+  {!enabled && <p class="mb-4 text-sm font-semibold text-lake-800">Preview only. This form is disabled.</p>}
+  <fieldset class="grid min-w-0 gap-4 disabled:opacity-60" disabled={!enabled}>
+    <input type="hidden" name="form_type" value={isSeller ? 'Seller valuation request' : 'General Bear Lake inquiry'} />
+    <input type="hidden" name="send_to" value={site.emailTarget} />
+    <input type="hidden" name="gclid" value="" />
+    <input type="hidden" name="gbraid" value="" />
+    <input type="hidden" name="wbraid" value="" />
+    <input type="hidden" name="utm_source" value="" />
+    <input type="hidden" name="utm_medium" value="" />
+    <input type="hidden" name="utm_campaign" value="" />
+    <input type="hidden" name="utm_term" value="" />
+    <input type="hidden" name="utm_content" value="" />
+    <input type="hidden" name="landing_page" value="" />
+    <input type="hidden" name="referrer" value="" />
+    <input type="hidden" name="page_path" value="" />
+    <div class="grid min-w-0 gap-4 sm:grid-cols-2">
+      <label class="grid min-w-0 gap-2">
+        <span class="label">Name</span>
+        <input class="input min-w-0" name="name" autocomplete="name" required />
+      </label>
+      <label class="grid min-w-0 gap-2">
+        <span class="label">Phone</span>
+        <input class="input min-w-0" type="tel" name="phone" autocomplete="tel" required />
+      </label>
+    </div>
+    {isSeller ? (
+      <label class="grid min-w-0 gap-2">
+        <span class="label">Property address</span>
+        <input class="input min-w-0" name="property_address" autocomplete="street-address" required />
+      </label>
+    ) : (
+      <>
+        <label class="grid min-w-0 gap-2">
+          <span class="label">What are you looking for?</span>
+          <select class="input min-w-0" name="interest">
+            <option>Buying a Bear Lake home or cabin</option>
+            <option>Selling a Bear Lake property</option>
+            <option>Buying a building lot</option>
+            <option>Short-term rental questions</option>
+            <option>Other Bear Lake real estate questions</option>
+          </select>
+        </label>
+      </>
+    )}
+    <label class="grid min-w-0 gap-2">
+      <span class="label">{isSeller ? 'Notes (optional)' : 'Message'}</span>
+      <textarea
+        class="input min-h-28 min-w-0"
+        name="message"
+        required={!isSeller}
+        placeholder={isSeller ? 'Property details or questions' : 'What would you like to ask Jason?'}
+      ></textarea>
+    </label>
+    {!isSeller && (
+      <div class="grid min-w-0 gap-4 sm:grid-cols-2">
+        <label class="grid min-w-0 gap-2">
+          <span class="label">Email (optional)</span>
+          <input class="input min-w-0" type="email" name="email" autocomplete="email" />
+        </label>
+        <label class="grid min-w-0 gap-2">
+          <span class="label">Listing link (optional)</span>
+          <input class="input min-w-0" name="listing_link" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="2048" />
+        </label>
+      </div>
+    )}
+    <p class="text-sm leading-6 text-lake-900/80" id={`${type}-form-help`}>By submitting this form, you agree that Jason Petersen or Bear Lake View Realty may contact you about your inquiry by phone, text, or email.</p>
+    <button class="btn-primary w-full disabled:cursor-not-allowed" type="submit" aria-describedby={`${type}-form-help`}>
+      {isSeller ? 'Request a seller valuation' : 'Send message to Jason'}
+    </button>
+  </fieldset>
+  <p
+    class="scroll-m-32 text-sm font-semibold text-lake-800 data-[error=true]:text-red-800 [&:not(:empty)]:mt-4"
+    role="status"
+    aria-atomic="true"
+    tabindex="-1"
+  ></p>
+</Wrapper>
 
 <script>
-  const trackedContactForms = document.querySelectorAll('form[data-google-ads-conversion-form="true"]');
-
-  trackedContactForms.forEach((form) => {
-    form.addEventListener('submit', (event) => {
-      if (!(form instanceof HTMLFormElement) || form.dataset.googleAdsConversionSubmitted === 'true') {
-        return;
-      }
-
-      const conversionId = form.dataset.googleAdsConversionId;
-      const conversionLabel = form.dataset.googleAdsConversionLabel;
-      const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
-
-      if (!conversionId || !conversionLabel || typeof gtag !== 'function') {
-        return;
-      }
-
-      event.preventDefault();
-
-      let formSubmitted = false;
-      const submitForm = () => {
-        if (formSubmitted) {
-          return;
-        }
-
-        formSubmitted = true;
-        form.dataset.googleAdsConversionSubmitted = 'true';
-        HTMLFormElement.prototype.submit.call(form);
-      };
-
-      gtag('event', 'conversion', {
-        send_to: `${conversionId}/${conversionLabel}`,
-        event_callback: submitForm,
-        event_timeout: 1500,
-      });
-
-      window.setTimeout(submitForm, 1700);
-    });
-  });
+  import { bindContactForm } from '@/scripts/contact';
+  document.querySelectorAll<HTMLFormElement>('form[data-lead-attribution-form="true"]').forEach(bindContactForm);
 </script>

@@ -2,70 +2,70 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import CallButton from '@/components/common/CallButton.astro';
 import SectionHeader from '@/components/common/SectionHeader.astro';
-import CTASection from '@/components/sections/CTASection.astro';
 import { services } from '@/data/services';
 import { towns } from '@/data/towns';
 import { site } from '@/data/site';
 import { withBasePath } from '@/utils/paths';
 ---
-<BaseLayout title="Bear Lake Real Estate with Local Expertise" description="Jason Petersen with Bear Lake View Realty helps buyers and sellers around Bear Lake, including Garden City, Fish Haven, Laketown, and St. Charles.">
-  <section class="relative isolate min-h-[calc(100svh-5rem)] overflow-hidden bg-lake-950">
-    <img
-      class="absolute inset-0 z-0 h-full w-full object-cover object-center"
-      src={withBasePath('/images/scenery/bearlake_sunset2.jpeg')}
-      alt="Bear Lake sunset over the water and mountains"
-      onerror={`this.onerror=null;this.src='${withBasePath('/images/scenery/bearlake_sunset.jpeg')}'`}
-    />
-    <div class="absolute inset-0 z-10 bg-lake-950/20" aria-hidden="true"></div>
-    <div class="absolute inset-0 z-10 bg-gradient-to-r from-black/80 via-black/45 to-transparent" aria-hidden="true"></div>
-    <div class="container-wide relative z-20 flex min-h-[calc(100svh-5rem)] items-center py-16 sm:py-24">
-      <div class="max-w-3xl rounded-[2rem] border border-white/85 bg-white/90 p-8 shadow-soft backdrop-blur-sm sm:p-10 lg:p-12">
-        <p class="eyebrow">Bear Lake Real Estate · Utah &amp; Idaho</p>
-        <h1 class="mt-4 font-serif text-5xl font-semibold tracking-tight text-lake-950 sm:text-6xl lg:text-7xl">Bear Lake Real Estate with Local Expertise</h1>
-        <p class="mt-6 max-w-2xl text-lg leading-8 text-lake-900/75">Jason Petersen, REALTOR® / Associate Broker with Bear Lake View Realty, helps buyers and sellers navigate Bear Lake homes, cabins, second homes, condos, townhomes, building lots, and investment-minded property questions with local context and responsive communication.</p>
-        <div class="mt-8 flex flex-col gap-3 sm:flex-row"><CallButton /><a class="btn-secondary" href={withBasePath('/contact/')}>Ask About Bear Lake Property</a></div>
+<BaseLayout title={'Bear Lake Real Estate in Utah & Idaho | Jason Petersen'} description="Jason Petersen with Bear Lake View Realty helps buyers and sellers around Bear Lake, including Garden City, Fish Haven, Laketown, and St. Charles.">
+  <section class="relative isolate overflow-hidden bg-lake-950 text-white">
+    <img class="absolute inset-0 -z-20 h-full w-full object-cover object-[60%_center]"
+      src="/images/responsive/lake-1280.webp"
+      srcset="/images/responsive/lake-768.webp 768w, /images/responsive/lake-1280.webp 1280w, /images/responsive/lake-1920.webp 1920w, /images/responsive/lake-2560.webp 2560w"
+      sizes="(max-width: 1024px) 1050px, 100vw" width="4032" height="1732"
+      fetchpriority="high" loading="eager" alt="Bear Lake sunset over the water and mountains" />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-lake-950/95 via-lake-950/60 to-lake-950/25 sm:bg-gradient-to-r sm:from-lake-950/95 sm:via-lake-950/70 sm:to-lake-950/40 lg:to-transparent" aria-hidden="true"></div>
+    <div class="container-wide flex min-h-[26rem] items-end py-9 sm:min-h-[32rem] sm:items-center sm:py-16 lg:min-h-[36rem]">
+      <div class="w-full max-w-2xl">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-timber-100 sm:text-sm">Utah &amp; Idaho</p>
+        <h1 class="mt-3 font-serif text-[clamp(2.25rem,10vw,3.25rem)] font-semibold leading-[1.03] tracking-tight sm:text-6xl lg:text-[4rem]">
+          Bear Lake <span class="whitespace-nowrap">Real Estate</span>
+        </h1>
+        <p class="mt-5 max-w-lg text-base leading-relaxed text-white sm:text-lg">
+          {site.name}, {site.title} <span class="inline-block">with {site.brokerage}</span>
+        </p>
+        <div class="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
+          <a class="btn-primary border border-white bg-white text-lake-950 hover:bg-timber-100" href={withBasePath('/contact/#inquiry')}>Ask About a Property</a>
+          <a class="btn-secondary border-white/75 bg-lake-950/25 text-white hover:bg-lake-950/50" href={withBasePath('/buying-and-selling/#valuation')}>Request a Valuation</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="py-16">
-    <div class="container-wide grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {['25+ Years Living in the Area', 'Licensed Utah + Idaho Guidance', 'Fast Communication and Follow-Through', 'Builder and Local Referral Network'].map((item) => <div class="card"><p class="font-serif text-xl font-semibold text-lake-950">{item}</p></div>)}
+  <section class="border-b border-lake-800/10 bg-white">
+    <div class="container-wide grid max-w-4xl grid-cols-2 items-center divide-x divide-lake-800/15 py-4 sm:py-6">
+      {['25+ Years in the Bear Lake Area', 'Licensed in Utah and Idaho'].map(item =>
+        <p class="px-3 py-1 text-balance text-center font-serif text-base font-semibold text-lake-900 sm:text-lg">{item}</p>
+      )}
     </div>
   </section>
 
   <section class="py-16 bg-white">
     <div class="container-wide">
-      <SectionHeader eyebrow="How Jason Helps" title="Practical Help for Bear Lake Buyers and Sellers" text="Personalized, practical guidance focused on the questions people actually have before they make a Bear Lake real estate decision." />
-      <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">{services.map((service) => <article class="card"><h3 class="font-serif text-2xl font-semibold">{service.title}</h3><p class="mt-3 leading-7 text-lake-900/70">{service.description}</p></article>)}</div>
+      <SectionHeader title="Buying and Selling at Bear Lake" />
+      <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        {services.map(service => (
+          <a class="card group transition-colors hover:border-lake-600 hover:bg-lake-50" href={withBasePath(service.href)}>
+            <h3 class="font-serif text-2xl font-semibold text-lake-800 underline decoration-lake-600/40 underline-offset-4 group-hover:decoration-lake-700">{service.title}</h3>
+            <p class="mt-3 leading-7 text-lake-900/80">{service.description}</p>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 
   <section class="py-16">
     <div class="container-wide">
-      <SectionHeader eyebrow="Local Expertise" title="Bear Lake Communities in Utah and Idaho" text="Bear Lake is not one-size-fits-all. Jason helps compare local differences across Rich County, Bear Lake County, and the Utah and Idaho Bear Lake communities." />
-      <div class="mt-10 grid gap-5 md:grid-cols-2">{towns.map((town) => <article class="card"><p class="eyebrow">{town.term}</p><h3 class="mt-2 font-serif text-2xl font-semibold">{town.name}</h3><p class="mt-3 leading-7 text-lake-900/70">{town.description}</p></article>)}</div>
+      <SectionHeader title="Bear Lake Communities in Utah and Idaho" />
+      <div class="mt-10 grid gap-5 md:grid-cols-2">{towns.map((town) => <article class="card"><h3 class="font-serif text-2xl font-semibold">{town.name}</h3><p class="mt-3 leading-7 text-lake-900/70">{town.description}</p></article>)}</div>
     </div>
   </section>
 
   <section class="bg-white py-16">
     <div class="container-narrow rounded-[2rem] bg-timber-50 p-8 text-center shadow-soft">
-      <p class="eyebrow">Current Listings</p>
-      <h2 class="mt-3 font-serif text-3xl font-semibold">For Current Bear Lake Listings, Contact Jason Directly</h2>
-      <p class="mx-auto mt-4 max-w-2xl leading-7 text-lake-900/70">For current Bear Lake listings, local opportunities, and property-specific guidance, contact Jason directly. He can help you understand availability, pricing context, and property-specific details.</p>
-      <div class="mt-7"><CallButton label={`Jason Petersen: ${site.phone}`} /></div>
+      <h2 class="font-serif text-3xl font-semibold">Current Bear Lake Listings</h2>
+      <p class="mx-auto mt-4 max-w-2xl leading-7 text-lake-900/80">Contact Jason for current prices, availability, or a showing.</p>
+      <div class="mt-7 flex flex-wrap justify-center gap-3"><CallButton text label={`Call ${site.phone}`} /><a class="btn-secondary" href={withBasePath('/contact/#inquiry')}>Send a Message</a></div>
     </div>
   </section>
-
-  <section class="py-16">
-    <div class="container-wide">
-      <SectionHeader eyebrow="What to Expect" title="A Simple Process for Bear Lake Property Decisions" text="Expect direct contact, local context, and clear next steps without pressure or exaggerated claims." />
-      <div class="mt-10 grid gap-5 md:grid-cols-3">
-        <article class="card"><h3 class="font-serif text-2xl font-semibold">Start with Goals</h3><p class="mt-3 leading-7 text-lake-900/70">Share whether you are buying, selling, building, comparing towns, or evaluating short-term rental considerations.</p></article>
-        <article class="card"><h3 class="font-serif text-2xl font-semibold">Review Local Tradeoffs</h3><p class="mt-3 leading-7 text-lake-900/70">Talk through access, utilities, HOA rules, lake proximity, seasonality, Utah versus Idaho differences, and current market context.</p></article>
-        <article class="card"><h3 class="font-serif text-2xl font-semibold">Move with a Plan</h3><p class="mt-3 leading-7 text-lake-900/70">Decide on next steps for showings, pricing, a seller valuation, builder conversations, or property-specific due diligence.</p></article>
-      </div>
-    </div>
-  </section>
-  <CTASection />
 </BaseLayout>
