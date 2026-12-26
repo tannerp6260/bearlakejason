@@ -54,8 +54,8 @@ const hasGoogleAdsConversion = Boolean(enabled && site.googleAdsConversionId && 
             <option>Buying a Bear Lake home or cabin</option>
             <option>Selling a Bear Lake property</option>
             <option>Buying a building lot</option>
-            <option>Vacation-rental-aware property guidance</option>
-            <option>General Bear Lake real estate question</option>
+            <option>Short-term rental questions</option>
+            <option>Other Bear Lake real estate questions</option>
           </select>
         </label>
       </>
@@ -66,7 +66,7 @@ const hasGoogleAdsConversion = Boolean(enabled && site.googleAdsConversionId && 
         class="input min-h-28 min-w-0"
         name="message"
         required={!isSeller}
-        placeholder={isSeller ? 'Tell Jason anything helpful about the property, timing, or questions.' : 'Share your timeline, preferred area, budget range, or questions.'}
+        placeholder={isSeller ? 'Property details or questions' : 'What would you like to ask Jason?'}
       ></textarea>
     </label>
     {!isSeller && (
